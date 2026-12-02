@@ -28,8 +28,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold)}
 #loginErr{color:var(--alert);font-size:13px;min-height:18px;text-align:center}
 
 /* ---------- layout ---------- */
-#app{display:grid;grid-template-columns:340px 1fr;height:100dvh}
-aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+#app{display:grid;grid-template-columns:340px 1fr;grid-template-rows:minmax(0,1fr);height:100dvh;overflow:hidden}
+aside,main{min-height:0;height:100%}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+html,body{overflow-x:hidden}
 .top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .brand{font-weight:300;letter-spacing:.28em;color:var(--gold);font-size:15px;flex:1;white-space:nowrap}
 .brand small{letter-spacing:.04em;color:var(--muted);font-size:12px;margin-left:4px}
@@ -52,12 +54,12 @@ aside{background:var(--panel);border-right:1px solid var(--line);display:flex;fl
 .group i.whatsapp{background:var(--wa)}.group i.instagram{background:var(--ig)}.group i.messenger{background:var(--fb)}
 .group span{margin-left:auto;letter-spacing:0}
 .c-handle{font-size:12px;color:var(--muted);margin-left:6px;font-weight:400}
-.filters{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .filters button{white-space:nowrap;font-size:13px;padding:6px 11px;border-radius:99px;color:var(--muted);border:1px solid var(--line)}
 .filters button.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
 .filters .count{background:var(--alert);color:#fff;border-radius:99px;padding:0 6px;margin-left:4px;font-size:11px}
 
-#list{flex:1;overflow-y:auto}
+#list{flex:1;min-height:0;overflow-y:auto}
 .conv{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
 .conv:hover{background:var(--panel2)}
 .conv.active{background:var(--panel2);box-shadow:inset 3px 0 var(--gold)}
@@ -97,7 +99,7 @@ main{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
 #banner{display:none;background:var(--alert);color:#fff;padding:9px 14px;font-size:14px;align-items:center;gap:10px}
 #banner button{margin-left:auto;background:#fff;color:var(--alert);border-radius:8px;padding:5px 12px;font-weight:600;font-size:13px}
 
-#msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:6px}
+#msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;display:flex;flex-direction:column;gap:6px}
 .m{max-width:min(78%,520px);padding:8px 12px 6px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
 .m small{display:block;font-size:11px;color:var(--muted);margin-top:3px;text-align:right}
 .m.in{background:var(--in);align-self:flex-start;border-bottom-left-radius:4px}
@@ -233,8 +235,8 @@ body.solo #popout{display:none}
    CONFIGURACIÓN — pega aquí los datos de tu proyecto Supabase.
    Si los dejas vacíos, la bandeja corre en MODO DEMO.
    ============================================================ */
-const SUPABASE_URL = "https://brkmtwonxdgsewxwzyoz.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_XyCmi5fY_OiGIg63TVS1HA_kitpN-u2";
+const SUPABASE_URL = "https://jphhbjioeupfefreagxs.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ZpO36OX0o8PhZPK5RsSJMg_fk6i7Lvq";
 
 const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 const params = new URLSearchParams(location.search);
