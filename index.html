@@ -157,6 +157,15 @@ body.solo #popout{display:none}
     <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
     <button class="btn-gold">Entrar</button>
     <div id="loginErr"></div>
+    <a href="#" id="forgot" style="font-size:.85rem;opacity:.75;text-align:center;color:inherit">¿Olvidaste tu contraseña?</a>
+  </form>
+  <form id="newPassForm" style="display:none">
+    <h1>KNOVA</h1>
+    <p style="margin:0;opacity:.8;font-size:.9rem;text-align:center">Escribe tu nueva contraseña</p>
+    <input id="newPass" type="password" placeholder="Nueva contraseña (mín. 8)" autocomplete="new-password" minlength="8" required>
+    <input id="newPass2" type="password" placeholder="Repite la contraseña" autocomplete="new-password" minlength="8" required>
+    <button class="btn-gold">Guardar y entrar</button>
+    <div id="newPassErr"></div>
   </form>
 </div>
 
@@ -239,6 +248,7 @@ const SUPABASE_URL = "https://jphhbjioeupfefreagxs.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ZpO36OX0o8PhZPK5RsSJMg_fk6i7Lvq";
 
 const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+const RECOVERY = /type=(recovery|invite)/.test(location.hash);
 const params = new URLSearchParams(location.search);
 const SOLO = params.get("solo") === "1";
 if (SOLO) document.body.classList.add("solo");
@@ -666,7 +676,28 @@ async function start() {
 }
 
 (async () => {
+  if (!DEMO && RECOVERY) {
+    await new Promise(r => setTimeout(r, 600));
+    if (await store.session()) {
+      $("#login").style.display = "grid"; $("#loginForm").style.display = "none"; $("#newPassForm").style.display = "";
+      $("#newPassForm").onsubmit = async (e) => {
+        e.preventDefault(); $("#newPassErr").textContent = "";
+        if ($("#newPass").value !== $("#newPass2").value) { $("#newPassErr").textContent = "Las contraseñas no coinciden"; return; }
+        const { error } = await store.sb.auth.updateUser({ password: $("#newPass").value });
+        if (error) { $("#newPassErr").textContent = "No se pudo guardar: " + error.message; return; }
+        history.replaceState(null, "", location.pathname + location.search);
+        $("#login").style.display = "none"; start();
+      };
+      return;
+    }
+  }
   if (DEMO || await store.session()) return start();
+  $("#forgot").onclick = async (e) => {
+    e.preventDefault(); const email = $("#email").value.trim();
+    if (!email) { $("#loginErr").textContent = "Escribe tu correo arriba y vuelve a tocar aquí"; return; }
+    await store.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    $("#loginErr").textContent = "Si el correo existe, te llegó un enlace para crear una contraseña nueva";
+  };
   $("#login").style.display = "grid";
   $("#loginForm").onsubmit = async (e) => {
     e.preventDefault(); $("#loginErr").textContent = "";
