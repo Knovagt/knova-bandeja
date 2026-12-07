@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Bandeja KNOVA",
+  "short_name": "Bandeja",
+  "description": "Mensajes de WhatsApp, Messenger e Instagram en un solo lugar",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
+  "icons": [
+    {
+      "src": "https://knovagt.com/img/pwa/bandeja-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://knovagt.com/img/pwa/bandeja-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://knovagt.com/img/pwa/bandeja-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
