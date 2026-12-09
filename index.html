@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-fLWOA/stF4K23rVmBo8EMKmWCRScYUqVQSAqvKsQZt8=' 'sha256-Spxw+JNqn/VajdPh2RFWCAO9QkP6OQ0BQ8j+twfvc3o=' 'sha256-Ao8y/xH3NovYw2Qyr4t7nWEXj76tgtF9A5PXJUMYZp8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://jphhbjioeupfefreagxs.supabase.co wss://jphhbjioeupfefreagxs.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-fLWOA/stF4K23rVmBo8EMKmWCRScYUqVQSAqvKsQZt8=' 'sha256-TG6FI5B8NM7h7kzOvWMkwuAmFK9D2ip3zFdT4ksxYVc=' 'sha256-Ao8y/xH3NovYw2Qyr4t7nWEXj76tgtF9A5PXJUMYZp8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://jphhbjioeupfefreagxs.supabase.co wss://jphhbjioeupfefreagxs.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location.replace(location.href)}catch(e){document.documentElement.style.display='none'}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -119,6 +119,13 @@ main{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
 .m .tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:2px}
 .m.bot .tag{color:var(--ok)}
 .day{align-self:center;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.m .media{display:block;margin:2px 0 4px;border-radius:10px;overflow:hidden;background:#0003;max-width:100%}
+.m .media img,.m .media video{display:block;max-width:100%;max-height:340px;border-radius:10px;cursor:zoom-in}
+.m .media video{cursor:auto}
+.m .media audio{display:block;width:min(280px,100%);height:40px}
+.m a.media{padding:10px 12px;color:var(--text);text-decoration:none;white-space:normal}
+.m a.media:hover{background:#0005}
+.m .media.fallo{padding:10px 12px;color:var(--muted);font-size:13px;white-space:normal}
 
 .composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
 .composer textarea{flex:1;resize:none;height:44px;max-height:140px}
@@ -289,6 +296,12 @@ function supabaseStore() {
       return data || [];
     },
     async update(id, patch) { await sb.from("conversations").update(patch).eq("id", id); },
+    // Fotos, videos y audios viven en un espacio privado: se piden con un enlace que dura 1 hora
+    async mediaUrl(ruta) {
+      const { data, error } = await sb.storage.from("media").createSignedUrl(ruta, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
     async send(id, text) {
       const { data, error } = await sb.functions.invoke("send-message", { body: { conversation_id: id, text } });
       if (error || data?.error) throw new Error(data?.error || error.message);
@@ -572,8 +585,39 @@ function addBubble(m) {
   b.dataset.mid = m.id;
   if (m.sender === "bot") b.append(el("span", "tag", "IA"));
   if (m.sender === "agent") b.append(el("span", "tag", "Equipo"));
-  b.append(document.createTextNode(m.body), el("small", "", time(m.created_at)));
+  let body = m.body || "";
+  if (Array.isArray(m.media) && m.media.length) {
+    m.media.forEach(x => b.append(mediaEl(x)));
+    // "[foto] texto" → solo el texto (la foto ya se ve); "[foto]" solo → nada
+    body = body.replace(/^\[(foto|video|nota de voz|documento|sticker|adjunto)(:[^\]]*)?\]\s*/i, "");
+  }
+  if (body) b.append(document.createTextNode(body));
+  b.append(el("small", "", time(m.created_at)));
   box.append(b);
+}
+function mediaEl(x) {
+  const tipo = x.tipo === "sticker" ? "image" : x.tipo;
+  const nombre = x.nombre || ({ image: "Foto", video: "Video", audio: "Nota de voz", document: "Documento" })[tipo] || "Archivo";
+  const caja = el(tipo === "document" ? "a" : "div", "media");
+  if (tipo === "document") { caja.textContent = "📄 " + nombre; caja.target = "_blank"; caja.rel = "noopener"; }
+  else caja.textContent = "Cargando " + nombre.toLowerCase() + "…";
+  const falla = () => { caja.className = "media fallo"; caja.textContent = `No se pudo cargar ${nombre.toLowerCase()}.`; caja.removeAttribute("href"); };
+  if (!x.ruta || !store.mediaUrl) { falla(); return caja; }
+  store.mediaUrl(x.ruta).then(url => {
+    if (tipo === "document") { caja.href = url; return; }
+    let m;
+    if (tipo === "image") {
+      m = document.createElement("img"); m.alt = nombre; m.loading = "lazy";
+      m.onclick = () => window.open(url, "_blank", "noopener");
+      m.onload = () => scrollDown();
+    } else if (tipo === "video") { m = document.createElement("video"); m.controls = true; m.preload = "metadata"; m.playsInline = true; }
+    else if (tipo === "audio") { m = document.createElement("audio"); m.controls = true; m.preload = "metadata"; }
+    else { const a = el("a", "media", "📎 " + nombre); a.href = url; a.target = "_blank"; a.rel = "noopener"; caja.replaceWith(a); return; }
+    m.onerror = falla;
+    m.src = url;
+    caja.replaceChildren(m);
+  }).catch(falla);
+  return caja;
 }
 function scrollDown(force) {
   const box = $("#msgs");
