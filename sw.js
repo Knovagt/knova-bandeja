@@ -1,6 +1,6 @@
 // Bandeja KNOVA · trabajador de fondo: solo para poder instalarla en el celular.
 // Los mensajes nunca se guardan aquí: Supabase y Meta siempre van en vivo.
-const VERSION = 'bandeja-2026-12-07a';
+const VERSION = 'bandeja-20261215a';
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(['./', './manifest.webmanifest']).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== VERSION) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('fetch', (e) => {
